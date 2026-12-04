@@ -1,6 +1,6 @@
 # Changelog
 
-## NEXT
+## 3.0.0
 
 - BREAKING: Only consider known MIME extensions as references
 - Update dependencies

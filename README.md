@@ -95,18 +95,15 @@ wildcards).
 
 ## Versioning and References
 
-As `cbst` transforms files, it also rewrites any references to other versioned
-files. References are detected by scanning source files for **quoted strings**
-that
+As `cbst` transforms files, it rewrites any references to other versioned files.
+References are detected by scanning source files for **quoted strings** that
 
 - are double- or single-quoted,
 - contain no whitespace or quotes,
-- and have a file extension.
+- and have a file extension resolving to a known MIME type.
 
 If a reference can be resolved to a file, and that file is not `dynamic`, the
 reference is rewritten with the versioned filename.
-
-If a reference cannot be resolved to a file, the reference is not modified.
 
 ## Static vs. Dynamic Files
 
