@@ -1,5 +1,10 @@
 # Changelog
 
+## NEXT
+
+- BREAKING: Only consider known MIME extensions as references
+- Update dependencies
+
 ## 2.0.1
 
 - Update dependencies

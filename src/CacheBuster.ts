@@ -1,3 +1,4 @@
+import mime from 'mime';
 import { createHash } from 'node:crypto';
 import EventEmitter from 'node:events';
 import { promises as fs } from 'node:fs';
@@ -295,12 +296,18 @@ export class CacheBuster extends EventEmitter {
 
   isResolvableReference(reference: string) {
     return (
-      !this.isExternalReference(reference) && !this.excludeGlob.match(reference)
+      !this.isExternalReference(reference) &&
+      !this.excludeGlob.match(reference) &&
+      this.hasKnownMIME(reference)
     );
   }
 
   isExternalReference(reference: string) {
     return !!reference.match(this.externalReferenceRx);
+  }
+
+  hasKnownMIME(reference: string) {
+    return !!mime.getType(reference);
   }
 
   resolveReference(base: string, reference: string) {
