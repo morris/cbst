@@ -4,35 +4,36 @@ on: push
 
 jobs:
   check:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [20, 22]
+        node-version: [20, 22, 24, 26]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
-          registry-url: https://registry.npmjs.org
-      - run: npm install
-      - run: npm run lint
+      - run: npm ci --ignore-scripts --no-fund --no-audit
       - run: npm run format-check
+      - run: npm run lint
       - run: npm run build
       - run: npm run test
         env:
           CI: true
   publish:
+    permissions:
+      contents: read
+      id-token: write
     if: github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
-          registry-url: https://registry.npmjs.org
-      - run: npm install
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-fund --no-audit
       - run: npm run build
       - run: npm publish || echo "Already published"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
