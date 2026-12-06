@@ -127,7 +127,7 @@ export class CacheBuster extends EventEmitter {
 
     const entries = await this.readDir(dir);
 
-    entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    entries.sort((a, b) => (a.name < b.name ? -1 : 1));
 
     for (const entry of entries) {
       if (entry.isFile()) {

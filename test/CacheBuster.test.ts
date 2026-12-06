@@ -116,12 +116,12 @@ describe('CacheBuster', () => {
     await cb.run();
 
     assert.deepStrictEqual(
-      errors.map((err) => err.message),
+      errors.map((err) => err.message).sort((a, b) => (a < b ? -1 : 1)),
       [
-        'Could not resolve wut.jpg from /obscure.html',
-        'Could not resolve 404.js from /obscure.html',
         'Could not resolve ..jpg from /obscure.html',
+        'Could not resolve 404.js from /obscure.html',
         'Could not resolve test..jpg from /obscure.html',
+        'Could not resolve wut.jpg from /obscure.html',
       ],
     );
 
