@@ -1,6 +1,7 @@
-import assert from 'node:assert';
+import * as assert from 'node:assert';
 import { describe, it } from 'node:test';
 import { CacheBusterCli } from '../src/CacheBusterCli.js';
+import { TestUtil } from './TestUtil.js';
 
 describe('CacheBusterCli', () => {
   const inputDir = 'test/fixtures/all/in';
@@ -87,5 +88,43 @@ describe('CacheBusterCli', () => {
       0,
     );
     assert.deepStrictEqual(mockError.mock.callCount(), 0);
+  });
+
+  it('handles absolute paths correctly', async (t) => {
+    const mockError = t.mock.method(console, 'error');
+    mockError.mock.mockImplementation(() => {});
+
+    await TestUtil.cleanDir(outputDir);
+
+    assert.deepStrictEqual(
+      await cli.run([inputDir, outputDir, 'test/fixtures/all/config.abs.json']),
+      0,
+    );
+    assert.deepStrictEqual(mockError.mock.callCount(), 0);
+
+    const out = await TestUtil.readDirRecursive(outputDir);
+
+    assert.deepStrictEqual(out, [
+      '.v-10a34637ad66.gitignore',
+      'assets',
+      'assets/my.ignored.v-10a34637ad66.svg', // Correct because of absolute /*.ignored.svg path
+      'assets/test.v-330398492fd7.svg',
+      'base',
+      'base/base.html',
+      'index.html',
+      'scripts',
+      'scripts/circular',
+      'scripts/circular/a.v-16366238dd29.js',
+      'scripts/circular/b.v-106d8a6f33a5.js',
+      'scripts/lib.v-f5ccc2bed2a9.js',
+      'scripts/main.v-f39e95e65666.js',
+      'scripts/obscure.v-fa2f21162a2b.js',
+      'scripts/sourceMap.js.v-87f04cb7a7aa.map',
+      'scripts/sourceMap.v-94d20f64b292.js',
+      'styles',
+      'styles/h1.v-ed1e118152fe.css',
+      'styles/main.v-206eafe2ce73.css',
+      'sw.js',
+    ]);
   });
 });

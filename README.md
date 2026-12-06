@@ -91,7 +91,7 @@ The configuration file (JSON) supports the following properties:
   - Defaults to `10`.
 
 File patterns support `*` (slash-free wildcards) and `/**/` (directory
-wildcards).
+wildcards). Absolute patterns are relative to the input directory.
 
 ## Versioning and References
 

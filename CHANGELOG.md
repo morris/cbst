@@ -1,5 +1,9 @@
 # Changelog
 
+## NEXT
+
+- Fix absolute globs
+
 ## 3.0.0
 
 - BREAKING: Only consider known MIME extensions as references

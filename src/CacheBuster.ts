@@ -106,7 +106,7 @@ export class CacheBuster extends EventEmitter {
   }
 
   async run() {
-    await this.handleDir('.');
+    await this.handleDir('/');
 
     if (this.metadata) {
       await this.writeMetadata(this.metadata);

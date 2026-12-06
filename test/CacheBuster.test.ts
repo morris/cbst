@@ -1,6 +1,7 @@
-import assert from 'node:assert';
+import * as assert from 'node:assert';
 import { beforeEach, describe, it } from 'node:test';
 import { CacheBuster } from '../src/CacheBuster.js';
+import { TestUtil } from './TestUtil.js';
 
 describe('CacheBuster', () => {
   const errors: Error[] = [];
@@ -10,8 +11,10 @@ describe('CacheBuster', () => {
     exclude: ['example.com'],
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     errors.length = 0;
+
+    await TestUtil.cleanDir(options.outputDir);
   });
 
   it('gets the base of HTML files', async () => {
@@ -25,7 +28,7 @@ describe('CacheBuster', () => {
     assert.deepStrictEqual(errors, []);
   });
 
-  it('gets references of HTML files', async () => {
+  it('gets references in HTML files', async () => {
     const cb = new CacheBuster(options);
 
     cb.on('error', (err) => errors.push(err));
@@ -45,7 +48,7 @@ describe('CacheBuster', () => {
     assert.deepStrictEqual(errors, []);
   });
 
-  it('gets references of JS files', async () => {
+  it('gets references in JS files', async () => {
     const cb = new CacheBuster(options);
 
     cb.on('error', (err) => errors.push(err));
@@ -115,25 +118,71 @@ describe('CacheBuster', () => {
     assert.deepStrictEqual(
       errors.map((err) => err.message),
       [
-        'Could not resolve wut.jpg from obscure.html',
-        'Could not resolve 404.js from obscure.html',
-        'Could not resolve ..jpg from obscure.html',
-        'Could not resolve test..jpg from obscure.html',
+        'Could not resolve wut.jpg from /obscure.html',
+        'Could not resolve 404.js from /obscure.html',
+        'Could not resolve ..jpg from /obscure.html',
+        'Could not resolve test..jpg from /obscure.html',
       ],
     );
+
+    const out = await TestUtil.readDirRecursive(options.outputDir);
+
+    assert.deepStrictEqual(out, [
+      '.v-10a34637ad.gitignore',
+      'assets',
+      'assets/my.ignored.v-10a34637ad.svg',
+      'assets/test.v-330398492f.svg',
+      'base',
+      'base/base.html',
+      'ignored',
+      'ignored/test.html',
+      'index.html',
+      'obscure.html',
+      'scripts',
+      'scripts/circular',
+      'scripts/circular/a.v-16366238dd.js',
+      'scripts/circular/b.v-106d8a6f33.js',
+      'scripts/lib.v-f5ccc2bed2.js',
+      'scripts/main.v-f39e95e656.js',
+      'scripts/obscure.v-fa2f21162a.js',
+      'scripts/sourceMap.js.v-87f04cb7a7.map',
+      'scripts/sourceMap.v-94d20f64b2.js',
+      'styles',
+      'styles/h1.v-ed1e118152.css',
+      'styles/main.v-206eafe2ce.css',
+      'sw.v-93724d33b5.js',
+    ]);
   });
 
   it('works with the example', async () => {
-    const cb = new CacheBuster({
+    const options = {
       inputDir: 'test/fixtures/example/in',
       outputDir: 'test/fixtures/example/out',
-    });
+    };
+
+    await TestUtil.cleanDir(options.outputDir);
+
+    const cb = new CacheBuster(options);
 
     cb.on('error', (err) => errors.push(err));
 
     await cb.run();
 
     assert.deepStrictEqual(errors, []);
+
+    const out = await TestUtil.readDirRecursive(options.outputDir);
+
+    assert.deepStrictEqual(out, [
+      'assets',
+      'assets/loading.v-10a34637ad.svg',
+      'assets/welcome.v-10a34637ad.svg',
+      'index.html',
+      'scripts',
+      'scripts/hello.v-538560b08e.js',
+      'scripts/main.v-40ab2c3e37.js',
+      'styles',
+      'styles/main.v-391c31c655.css',
+    ]);
   });
 
   describe('correctly identifies external references', () => {
@@ -142,7 +191,7 @@ describe('CacheBuster', () => {
       outputDir: 'test/fixtures/example/out',
     });
 
-    const table: [string, boolean][] = [
+    const testCases: [string, boolean][] = [
       ['http://test', true],
       ['http://example.com', true],
       ['file://test.exe', true],
@@ -155,7 +204,7 @@ describe('CacheBuster', () => {
       ['./styles/main.css', false],
     ];
 
-    for (const [reference, result] of table) {
+    for (const [reference, result] of testCases) {
       it(`(${reference} ${result})`, () => {
         assert.deepStrictEqual(cb.isExternalReference(reference), result);
       });
