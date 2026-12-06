@@ -1,6 +1,6 @@
 # Changelog
 
-## NEXT
+## 3.0.1
 
 - Fix absolute globs
 
